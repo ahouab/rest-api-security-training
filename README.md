@@ -6,7 +6,7 @@
 </p>
 
 ---
-title: "Conception, Architecture et Sécurité des APIs REST"
+Title: "Conception, Architecture et Sécurité des APIs REST"
 subtitle: "Formation professionnelle 3 jours (Lab physique Proxmox)"
 author: "Ahouab Aliouche"
 organization: "Walter Assets x NeuroActive"
