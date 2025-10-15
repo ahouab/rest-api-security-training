@@ -1,0 +1,18 @@
+pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps { sh 'dotnet build -c Release' }
+    }
+    stage('Test') {
+      steps { sh 'dotnet test --no-build' }
+    }
+    stage('Security') {
+      steps { sh 'semgrep --config lab/machine4/security/semgrep.yml || true' }
+    }
+    stage('Deploy') {
+      when { not { buildingTag() } }
+      steps { sh 'echo Deploy placeholder' }
+    }
+  }
+}

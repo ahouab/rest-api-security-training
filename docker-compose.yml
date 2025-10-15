@@ -1,0 +1,53 @@
+version: "3.9"
+services:
+  api:
+    image: ghcr.io/walterassets/sample-dotnet-api:latest
+    ports: ["8080:8080"]
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_USER=keycloak
+      - POSTGRES_DB=keycloak
+    ports: ["5432:5432"]
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.0
+    command: start --proxy edge --http-port=8081
+    environment:
+      - KC_DB=postgres
+      - KC_DB_URL=jdbc:postgresql://postgres:5432/keycloak
+      - KC_DB_USERNAME=keycloak
+      - KC_DB_PASSWORD=secret
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+    depends_on: [postgres]
+    ports: ["8081:8081"]
+  traefik:
+    image: traefik:v3.1
+    command:
+      - "--providers.file.directory=/etc/traefik/dynamic"
+      - "--entrypoints.web.address=:80"
+    volumes:
+      - ./lab/machine3/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./lab/machine3/traefik/dynamic:/etc/traefik/dynamic:ro
+    ports: ["80:80", "8082:8080"]
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./lab/machine4/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["3000:3000"]
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./lab/machine4/grafana/dashboards:/var/lib/grafana/dashboards
+  loki:
+    image: grafana/loki:2.9.8
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./lab/machine4/loki/config.yaml:/etc/loki/local-config.yaml:ro
+    ports: ["3100:3100"]

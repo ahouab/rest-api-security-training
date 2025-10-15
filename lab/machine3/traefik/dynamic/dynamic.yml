@@ -1,0 +1,10 @@
+http:
+  routers:
+    api:
+      rule: "PathPrefix(`/api`)"
+      service: api-svc
+  services:
+    api-svc:
+      loadBalancer:
+        servers:
+          - url: "http://api:8080"
